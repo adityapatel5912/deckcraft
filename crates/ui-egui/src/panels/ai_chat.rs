@@ -306,7 +306,10 @@ fn plan_kpi_slide() -> AiReply {
         summary: "Inserted a 3-card KPI metric slide.".into(),
         actions: vec![
             AiAction { command: "slide.new".into(), params: json!({"layout": "titleOnly"}) },
-            AiAction { command: "shape.insert".into(), params: json!({"preset": "rect", "rect": [50, 36, 860, 56], "text": "Key Performance Metrics"}) },
+            AiAction {
+                command: "shape.insert".into(),
+                params: json!({"preset": "rect", "rect": [50, 36, 860, 56], "text": "Key Performance Metrics"}),
+            },
             AiAction {
                 command: "shape.insert".into(),
                 params: json!({"preset": "roundRect", "rect": [50, 140, 266, 300], "text": "ARR\n$4.2M\n+38% YoY"}),
