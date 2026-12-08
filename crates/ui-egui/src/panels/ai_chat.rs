@@ -2,7 +2,7 @@ use super::{SlideApp, Ui, Value, json, run};
 use craft::i18n::Word;
 use craft::theme::Variant;
 use craft::ui::buttons::Button;
-use craft::ui::contract::{Bind, Outcome as _, Show as _, Sizing};
+use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, Sizing};
 use craft::ui::display::{Divider, Shade, Text};
 use craft::ui::text::TextField;
 use std::sync::mpsc::{self, Receiver};
@@ -93,7 +93,7 @@ pub(crate) fn drain_reply(app: &mut SlideApp) {
 
 fn render_header(app: &mut SlideApp, ui: &mut Ui) {
     ui.horizontal(|ui| {
-        Text::new(Word::plain(format!("Forma AI · {} credits", app.ai_chat.credits))).show(ui);
+        Text::new(format!("Forma AI · {} credits", app.ai_chat.credits)).show(ui);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let label = if app.ai_chat.show_settings { "Hide Key" } else { "Plan / Key" };
             if Button::new(Word::plain(label)).show(ui).response().clicked() {
@@ -134,7 +134,7 @@ fn render_messages(app: &SlideApp, ui: &mut Ui) {
                 AiRole::System => "System",
             };
             Text::new(Word::plain(prefix)).shade(Shade::Muted).show(ui);
-            Text::new(Word::plain(&msg.text)).show(ui);
+            Text::new(msg.text.clone()).show(ui);
             ui.add_space(6.0);
         }
         if app.ai_chat.pending.is_some() {
