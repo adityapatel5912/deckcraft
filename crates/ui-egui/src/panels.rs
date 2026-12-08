@@ -12,8 +12,8 @@ use crate::SlideApp;
 use crate::ribbon::cref_param;
 use crate::state::ViewMode;
 
-pub mod animation;
 pub(crate) mod ai_chat;
+pub mod animation;
 mod background;
 pub(crate) mod color_row;
 pub(crate) mod comments;
@@ -26,8 +26,8 @@ mod revisions;
 mod smartart;
 mod thesaurus;
 
-use animation::animation;
 use ai_chat::ai_chat;
+use animation::animation;
 use background::background;
 use comments::comments;
 use designer::designer;

@@ -46,10 +46,7 @@ pub struct AiChatState {
 impl Default for AiChatState {
     fn default() -> Self {
         Self {
-            messages: vec![AiMessage {
-                role: AiRole::Assistant,
-                text: "Hi! I'm Forma AI. Tell me what slide to create, polish, or restyle.".into(),
-            }],
+            messages: vec![AiMessage { role: AiRole::Assistant, text: "Hi! I'm Forma AI. Tell me what slide to create, polish, or restyle.".into() }],
             draft: String::new(),
             endpoint: "http://127.0.0.1:4173/api/ai-chat".into(),
             api_key: String::new(),
@@ -91,10 +88,7 @@ pub(crate) fn drain_reply(app: &mut SlideApp) {
         run(app, &action.command, action.params);
     }
     app.ai_chat.credits = app.ai_chat.credits.saturating_sub(reply.credits_used);
-    app.ai_chat.messages.push(AiMessage {
-        role: AiRole::Assistant,
-        text: reply.summary,
-    });
+    app.ai_chat.messages.push(AiMessage { role: AiRole::Assistant, text: reply.summary });
 }
 
 fn render_header(app: &mut SlideApp, ui: &mut Ui) {
@@ -109,15 +103,9 @@ fn render_header(app: &mut SlideApp, ui: &mut Ui) {
     });
     if app.ai_chat.show_settings {
         let ep_hint = Word::plain("Forma endpoint URL");
-        TextField::new(ep_hint, Bind::bound(&mut app.ai_chat.endpoint))
-            .placeholder(ep_hint)
-            .sizing(Sizing::FillWidth)
-            .show(ui);
+        TextField::new(ep_hint, Bind::bound(&mut app.ai_chat.endpoint)).placeholder(ep_hint).sizing(Sizing::FillWidth).show(ui);
         let key_hint = Word::plain("Forma Pro / API Key (optional)");
-        TextField::new(key_hint, Bind::bound(&mut app.ai_chat.api_key))
-            .placeholder(key_hint)
-            .sizing(Sizing::FillWidth)
-            .show(ui);
+        TextField::new(key_hint, Bind::bound(&mut app.ai_chat.api_key)).placeholder(key_hint).sizing(Sizing::FillWidth).show(ui);
     }
 }
 
@@ -138,32 +126,26 @@ fn render_quick_actions(app: &mut SlideApp, ui: &mut Ui) {
 
 fn render_messages(app: &SlideApp, ui: &mut Ui) {
     let avail = (ui.available_height() - 96.0).max(120.0);
-    egui::ScrollArea::vertical()
-        .max_height(avail)
-        .stick_to_bottom(true)
-        .show(ui, |ui| {
-            for msg in &app.ai_chat.messages {
-                let prefix = match msg.role {
-                    AiRole::User => "You",
-                    AiRole::Assistant => "Forma AI",
-                    AiRole::System => "System",
-                };
-                Text::new(Word::plain(prefix)).shade(Shade::Muted).show(ui);
-                Text::new(Word::plain(&msg.text)).show(ui);
-                ui.add_space(6.0);
-            }
-            if app.ai_chat.pending.is_some() {
-                Text::new(Word::plain("Forma AI is thinking…")).shade(Shade::Muted).show(ui);
-            }
-        });
+    egui::ScrollArea::vertical().max_height(avail).stick_to_bottom(true).show(ui, |ui| {
+        for msg in &app.ai_chat.messages {
+            let prefix = match msg.role {
+                AiRole::User => "You",
+                AiRole::Assistant => "Forma AI",
+                AiRole::System => "System",
+            };
+            Text::new(Word::plain(prefix)).shade(Shade::Muted).show(ui);
+            Text::new(Word::plain(&msg.text)).show(ui);
+            ui.add_space(6.0);
+        }
+        if app.ai_chat.pending.is_some() {
+            Text::new(Word::plain("Forma AI is thinking…")).shade(Shade::Muted).show(ui);
+        }
+    });
 }
 
 fn render_composer(app: &mut SlideApp, ui: &mut Ui) {
     let hint = Word::plain("Ask Forma AI to create or edit slides…");
-    let field = TextField::new(hint, Bind::bound(&mut app.ai_chat.draft))
-        .placeholder(hint)
-        .sizing(Sizing::FillWidth)
-        .show(ui);
+    let field = TextField::new(hint, Bind::bound(&mut app.ai_chat.draft)).placeholder(hint).sizing(Sizing::FillWidth).show(ui);
     let enter_pressed = field.submitted;
     let busy = app.ai_chat.pending.is_some();
     let can_send = !busy && !app.ai_chat.draft.trim().is_empty();
@@ -188,16 +170,12 @@ fn submit_prompt(app: &mut SlideApp, prompt: String) {
         return;
     }
     if app.ai_chat.credits == 0 && app.ai_chat.api_key.trim().is_empty() {
-        app.ai_chat.messages.push(AiMessage {
-            role: AiRole::System,
-            text: "Out of free starter credits. Enter a Forma Pro key in Plan / Key to continue.".into(),
-        });
+        app.ai_chat
+            .messages
+            .push(AiMessage { role: AiRole::System, text: "Out of free starter credits. Enter a Forma Pro key in Plan / Key to continue.".into() });
         return;
     }
-    app.ai_chat.messages.push(AiMessage {
-        role: AiRole::User,
-        text: trimmed.clone(),
-    });
+    app.ai_chat.messages.push(AiMessage { role: AiRole::User, text: trimmed.clone() });
     let payload = build_request_payload(app, &trimmed);
     let endpoint = app.ai_chat.endpoint.clone();
     let (tx, rx) = mpsc::channel();
@@ -206,11 +184,8 @@ fn submit_prompt(app: &mut SlideApp, prompt: String) {
 }
 
 fn build_request_payload(app: &SlideApp, prompt: &str) -> String {
-    let (slide_index, slide_count, title) = app
-        .session
-        .active()
-        .map(|st| (st.selection.slide, st.doc.slides.len(), st.title().to_string()))
-        .unwrap_or((0, 0, "Untitled".into()));
+    let (slide_index, slide_count, title) =
+        app.session.active().map(|st| (st.selection.slide, st.doc.slides.len(), st.title().to_string())).unwrap_or((0, 0, "Untitled".into()));
     json!({
         "prompt": prompt,
         "slideIndex": slide_index,
@@ -305,20 +280,14 @@ fn local_fallback_plan(prompt: &str) -> AiReply {
     if lower.contains("fade") || lower.contains("transition") {
         return AiReply {
             summary: "Applied Fade transition to the active slide.".into(),
-            actions: vec![AiAction {
-                command: "slide.transition".into(),
-                params: json!({"kind": "fade"}),
-            }],
+            actions: vec![AiAction { command: "slide.transition".into(), params: json!({"kind": "fade"}) }],
             credits_used: 1,
         };
     }
     AiReply {
         summary: format!("Created a new slide for: \"{prompt}\". (Connect Forma server at :4173 for full LLM generation.)"),
         actions: vec![
-            AiAction {
-                command: "slide.new".into(),
-                params: json!({"layout": "titleAndContent"}),
-            },
+            AiAction { command: "slide.new".into(), params: json!({"layout": "titleAndContent"}) },
             AiAction {
                 command: "shape.insert".into(),
                 params: json!({
@@ -337,10 +306,7 @@ fn plan_kpi_slide() -> AiReply {
         summary: "Inserted a 3-card KPI metric slide.".into(),
         actions: vec![
             AiAction { command: "slide.new".into(), params: json!({"layout": "titleOnly"}) },
-            AiAction {
-                command: "shape.insert".into(),
-                params: json!({"preset": "rect", "rect": [50, 36, 860, 56], "text": "Key Performance Metrics"}),
-            },
+            AiAction { command: "shape.insert".into(), params: json!({"preset": "rect", "rect": [50, 36, 860, 56], "text": "Key Performance Metrics"}) },
             AiAction {
                 command: "shape.insert".into(),
                 params: json!({"preset": "roundRect", "rect": [50, 140, 266, 300], "text": "ARR\n$4.2M\n+38% YoY"}),
@@ -363,10 +329,7 @@ fn plan_two_column_slide() -> AiReply {
         summary: "Inserted a Two-Column comparison slide.".into(),
         actions: vec![
             AiAction { command: "slide.new".into(), params: json!({"layout": "titleOnly"}) },
-            AiAction {
-                command: "shape.insert".into(),
-                params: json!({"preset": "rect", "rect": [50, 36, 860, 56], "text": "Strategic Comparison"}),
-            },
+            AiAction { command: "shape.insert".into(), params: json!({"preset": "rect", "rect": [50, 36, 860, 56], "text": "Strategic Comparison"}) },
             AiAction {
                 command: "shape.insert".into(),
                 params: json!({"preset": "roundRect", "rect": [50, 140, 415, 320], "text": "Current State\n• Manual formatting\n• High review latency"}),
