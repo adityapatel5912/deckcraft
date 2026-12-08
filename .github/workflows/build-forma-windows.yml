@@ -1,0 +1,70 @@
+name: Build Forma Windows Binaries
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      CARGO_TERM_COLOR: always
+      CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
+      CRAFT_I18N_DIR: ${{ github.workspace }}\craft-i18n
+    steps:
+      - name: Checkout Forma Desktop Fork
+        uses: actions/checkout@v4
+        with:
+          path: deckcraft
+
+      - name: Checkout craft-fonts
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: 37827adc41fd165f9a9234ac40f94dbad353aa69
+          path: craft-fonts
+
+      - name: Checkout craft-i18n
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-i18n
+          ref: bfed1eb8df6f6fa9afe6e1c6b4683e110fd9560d
+          path: craft-i18n
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: deckcraft
+
+      - name: Check & Test Forma UI Changes
+        working-directory: deckcraft
+        run: |
+          cargo check -p deckcraft -p deckcraft-cli -p deckcraft-ui-egui
+          cargo test -p deckcraft-ui-egui flavor::tests
+          cargo test -p deckcraft-ui-egui os_window::tests
+          cargo test -p deckcraft both_crates_agree_on_the_compiled_channel
+
+      - name: Build Release Binaries (forma.exe & deckcraft-cli.exe)
+        working-directory: deckcraft
+        run: |
+          cargo build --release -p deckcraft -p deckcraft-cli
+          New-Item -ItemType Directory -Force -Path ..\dist | Out-Null
+          Copy-Item target\release\deckcraft.exe ..\dist\forma.exe
+          Copy-Item target\release\deckcraft-cli.exe ..\dist\deckcraft-cli.exe
+          Copy-Item LICENSE-APACHE ..\dist\
+          Copy-Item LICENSE-MIT ..\dist\
+          Copy-Item NOTICE ..\dist\
+          Copy-Item ATTRIBUTION.md ..\dist\
+
+      - name: Upload Forma Windows Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: forma-windows-x86_64
+          path: dist/
