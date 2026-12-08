@@ -181,6 +181,8 @@ pub struct SlideApp {
     pub fill_editor: panels::fillui::FillEditorState,
     /// Comments pane's transient editing state.
     pub comments_pane: craft::review::ui::CommentsPanelState,
+    /// Forma AI Chat side-panel state.
+    pub ai_chat: panels::ai_chat::AiChatState,
     pane_menu: Option<(String, u64)>,
     smartart_focus: Option<usize>,
     slide_reveal: Option<SlideId>,

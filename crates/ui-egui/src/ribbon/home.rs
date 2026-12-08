@@ -489,4 +489,11 @@ pub(crate) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+    row.group(RibbonGroup::new("home.ai", Word::plain(tl!("Forma AI")), Icon::Sparkle.id().into()), |ui| {
+        Button::command(CommandRef::with_params("view.pane", json!({"pane": "ai", "toggle": true})))
+            .label(Word::plain(tl!("Forma AI")))
+            .icon(Icon::Sparkle.id())
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
+    });
 }

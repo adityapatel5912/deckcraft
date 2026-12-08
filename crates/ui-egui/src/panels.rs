@@ -13,6 +13,7 @@ use crate::ribbon::cref_param;
 use crate::state::ViewMode;
 
 pub mod animation;
+pub(crate) mod ai_chat;
 mod background;
 pub(crate) mod color_row;
 pub(crate) mod comments;
@@ -26,6 +27,7 @@ mod smartart;
 mod thesaurus;
 
 use animation::animation;
+use ai_chat::ai_chat;
 use background::background;
 use comments::comments;
 use designer::designer;
@@ -44,6 +46,7 @@ craft::ui::words! {
         selection: plain = "Selection";
         comments: plain = "Comments";
         designer: plain = "Design Ideas";
+        ai: plain = "Forma AI";
         smartart: plain = "Text Pane";
         thesaurus: plain = "Thesaurus";
         revisions: plain = "Revisions";
@@ -87,6 +90,7 @@ impl Content<'_, '_> {
                 "selection" => &words.selection,
                 "comments" => &words.comments,
                 "designer" => &words.designer,
+                "ai" => &words.ai,
                 "smartart" => &words.smartart,
                 "thesaurus" => &words.thesaurus,
                 "revisions" => &words.revisions,
@@ -160,6 +164,7 @@ impl PaneContent<Pane> for Content<'_, '_> {
                 "selection" => selpane::show(&mut app, ui),
                 "comments" => comments(&mut app, ui),
                 "designer" => designer(&mut app, ui),
+                "ai" => ai_chat(&mut app, ui),
                 "smartart" => smartart(&mut app, ui),
                 "thesaurus" => thesaurus(&mut app, ui),
                 "revisions" => revisions(&mut app, ui),

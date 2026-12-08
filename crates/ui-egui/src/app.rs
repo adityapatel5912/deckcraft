@@ -163,6 +163,7 @@ impl SlideApp {
             anim_pane: Default::default(),
             fill_editor: Default::default(),
             comments_pane: Default::default(),
+            ai_chat: Default::default(),
             pane_menu: None,
             smartart_focus: None,
             slide_reveal: None,
@@ -435,6 +436,7 @@ impl SlideApp {
             self.host.clone().install(&ctx);
         }
         let started = craft::platform::clock::monotonic_ms();
+        crate::panels::ai_chat::drain_reply(self);
         self.media.sync_video_textures(&ctx);
         self.sync_backstage();
         self.keyboard(&ctx);
